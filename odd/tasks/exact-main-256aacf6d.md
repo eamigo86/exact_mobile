@@ -125,9 +125,9 @@ The user asked to update after reviewing what changed (2026-12-02).
 
 ## Progress
 
-T1 to T8 done. Not checked: dark mode on Android, the photo picker, a physical device, `make verify-ios` /
-`verify-android`.
+T1 to T8 done; fast-forwarded into `main` and pushed on 2026-12-02 with the user's OK. Not checked: dark mode on
+Android, the photo picker, a physical device, `make verify-ios` / `verify-android`.
 
 ## Next step
 
-Merge and push stay with the user.
+None for this upgrade.
