@@ -52,6 +52,8 @@ The user asked to update after reviewing what changed (2026-12-02).
   the New Task sheet with the keyboard and the date control, Market Live, Settings, Location (route: delegated)
 - [x] T6 Re-check the known Exact issues on 256aacf6d (route: delegated)
 - [x] T7 README and this doc (route: delegated); merge and push: the user's call
+- [x] T8 Onboarding swipe both ways on Android: one node with `pan`/`panrelease` instead of two nested `swipe-follow`
+  nodes (route: inline, one file; the user asked for an alternative to accepting the gap)
 
 ## Acceptance criteria
 
@@ -84,6 +86,14 @@ The user asked to update after reviewing what changed (2026-12-02).
   taps on Gboard; the keyboard came up as the floating one, so the form with a docked keyboard was not seen), Market Live,
   Settings, Location (system prompt, then 40.41680 / -3.70380, 5 m), Up next swipe left shows Edit and Delete, Delete
   removed the test task "tt" (app back to no tasks). Onboarding: swipe left goes to step 2; swipe right does NOT go back.
+- T8 RED: `bun exact.mjs test android --only "swiping left and right"` on the T3 build (emulator-5554): FAIL at line 484
+  (the right drag), "no contact is down", `0 passed, 1 failed`.
+- T8 GREEN: `Onboarding` keeps `dx` and takes `pan=drag panrelease=release` on `onb-content` (the pattern of Exact's
+  `apps/spark`); a release at 64 points or more left calls `swipeNext`, right calls `back`. `make check`: `[]`;
+  `make test`: 35 passed, 0 failed; `make android` (incremental, 11.3 s), then the same Android test: `1 passed, 0 failed`.
+- T8 devices: Android emulator, `adb shell input swipe` from x >= 300 px: left goes to step 2, right goes back to step 1,
+  a 100 px drag stays on the step. iOS simulator (`make ios`; data container backed up first; 3 tasks, "Ada" and the photo
+  intact): swipe left goes to step 2, swipe right goes back to step 1; Skip closes it.
 
 ## Findings
 
@@ -91,8 +101,9 @@ The user asked to update after reviewing what changed (2026-12-02).
   presenter (`host/painted/src/presenter/swipe.rs`, `swipe_candidate`) takes the nearest ancestor of the touched node
   that has any swipe handler, whatever its direction, so the inner `swipe-follow="left"` node swallows right drags and
   the outer `swipe-follow="right"` node is never reached. iOS and the web tests (35/35) are fine. The old single node
-  with both handlers did both ways. The Back button, the dots and Skip still work on Android. Needs a user decision (see
-  Next step); not changed.
+  with both handlers did both ways. `swipe-flick` is no way out: only iOS fires it (`docs/reference.md`). Fixed in T8
+  with one `pan`/`panrelease` node; the content no longer follows the finger while it is dragged (the step's entrance
+  animation still plays).
 - iOS Settings avatar is now a full circle (3e84781a cut it flat at the top and sides).
 - iOS New Task: the empty Due date and Due time controls render as blank pills until a value is set (not compared with
   the old build); the date and time pickers work.
@@ -114,10 +125,9 @@ The user asked to update after reviewing what changed (2026-12-02).
 
 ## Progress
 
-T1 to T6 done; T7 doc updated, README unchanged. Not checked: dark mode on Android, the photo picker, a physical
-device, `make verify-ios` / `verify-android`.
+T1 to T8 done. Not checked: dark mode on Android, the photo picker, a physical device, `make verify-ios` /
+`verify-android`.
 
 ## Next step
 
-User decision: how to get Back-by-swipe on Android (e.g. accept it, since the Back button exists, or restructure the
-onboarding so the two directions do not nest). Merge and push stay with the user.
+Merge and push stay with the user.

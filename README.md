@@ -99,7 +99,7 @@ Known Exact issues on `256aacf6d`, from [`odd/tasks/exact-main-256aacf6d.md`](od
 4. iOS: an image in a grouped row keeps its first picture; the app uses a keyed row.
 5. Contract has no `abs`, `sqrt` or `pow`; other maths goes to the data source.
 6. `Date.now()` is now allowed in data sources; the app still passes the time as a source argument.
-7. Android: the onboarding's swipe right (Back) does nothing, because the painted host gives a drag to the nearest swipe node whatever its direction; swipe left (Next) and the Back button work.
+7. Android: nested `swipe-follow` nodes cannot swipe both ways, because the painted host gives a drag to the nearest swipe node whatever its direction. The onboarding uses one `pan`/`panrelease` node instead, which turns the step either way.
 
 ## Status
 
