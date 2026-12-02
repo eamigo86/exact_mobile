@@ -42,16 +42,16 @@ The user asked to update after reviewing what changed (2026-12-02).
 
 ## Tasks
 
-- [ ] T1 Keep the old pin as `pin-3e84781a`, check out 256aacf6d in the SDK clone, run its setup (route: delegated,
+- [x] T1 Keep the old pin as `pin-3e84781a`, check out 256aacf6d in the SDK clone, run its setup (route: delegated,
   user asked for a subagent)
-- [ ] T2 `bun exact.mjs update` in the app; commit what it rewrites (route: delegated)
-- [ ] T3 Migrate the onboarding swipe to `swipe-follow` (RED: `make check` refuses `swipeleft`; GREEN: compiles and
+- [x] T2 `bun exact.mjs update` in the app; commit what it rewrites (route: delegated)
+- [x] T3 Migrate the onboarding swipe to `swipe-follow` (RED: `make check` refuses `swipeleft`; GREEN: compiles and
   the onboarding drag tests pass) (route: delegated)
-- [ ] T4 `make check` and every test target; fix only what the new SDK breaks (route: delegated)
-- [ ] T5 iOS simulator and Android emulator: data intact, Onboarding swipe both ways, Home and the Up next swipe, Tasks,
+- [x] T4 `make check` and every test target; fix only what the new SDK breaks (route: delegated)
+- [x] T5 iOS simulator and Android emulator: data intact, Onboarding swipe both ways, Home and the Up next swipe, Tasks,
   the New Task sheet with the keyboard and the date control, Market Live, Settings, Location (route: delegated)
-- [ ] T6 Re-check the known Exact issues on 256aacf6d (route: delegated)
-- [ ] T7 README and this doc (route: delegated); merge and push: the user's call
+- [x] T6 Re-check the known Exact issues on 256aacf6d (route: delegated)
+- [x] T7 README and this doc (route: delegated); merge and push: the user's call
 
 ## Acceptance criteria
 
@@ -61,8 +61,63 @@ The user asked to update after reviewing what changed (2026-12-02).
 
 ## Verification
 
-(pending)
+- T1: SDK clone `~/.exact/exact2`: branch `pin-3e84781a` created at 3e84781a, local `main` fast-forwarded to
+  256aacf6d (HEAD 256aacf6d52fa6959d912bc77737ba50bc9e3d65), `bun scripts/exact.mjs setup` with Bun 1.4.2: every check
+  `ok`, no warning or failure (47 s). Clone tree clean afterwards.
+- T2: `bun exact.mjs update`: rewrote only `mobile/exact.mjs` (adds `const commit = "256aacf6d..."`, a `bun` fallback
+  chain and the commit hint in the checkout errors); rebuilt the Contract compiler; "every file names what it uses".
+  Commit ea9bb80.
+- T3 RED: `make check` on the unchanged `app.contract`: two `lower-unknown-attr` errors, line 988 "`swipeleft` is no
+  longer an attribute: an element takes one `swipe` and, beside it, exactly one of `swipe-flick` or `swipe-follow`..."
+  and line 989 the same for `swiperight`.
+- T3 GREEN: `make check`: `[]`; `make test`: 35 passed, 0 failed (incl. "swiping left and right changes the step").
+  Commit 38c5411.
+- T4: `make test-config` 3 pass, `make test-storage` 7 pass, `make test-chart` 20 pass, `make test-location` 4 pass.
+  Same counts as on 3e84781a (35 / 3 / 7 / 20 / 4). The four "fail fetch" notes on the Market tests are the same as before.
+- T5 iOS 26.5 simulator (iPhone 17 Pro), `make ios`, 3 min 3 s: data container backed up first (to the session
+  scratchpad, `exact-ios-data-backup/`). Existing data intact: 3 tasks, name "Ada", the photo, Dark appearance. Home with
+  Up next; Up next swipe left shows Edit and Delete, swipe right shows Complete; Tasks; New Task sheet (title focused,
+  keyboard shown, native calendar opens and sets the date, "Remove Due Date" appears, native time wheel opens; closed
+  with X, nothing saved); Market loads and is Live; Settings; "Show my location" shows 40.41680 / -3.70380, 5 m;
+  Onboarding via "Show onboarding again": swipe left goes to step 2, swipe right goes back to step 1; Skip returns.
+- T5 Android API 35 emulator, `make android`, 3 min 51 s: Home, Tasks (empty before), New Task sheet (title typed by
+  taps on Gboard; the keyboard came up as the floating one, so the form with a docked keyboard was not seen), Market Live,
+  Settings, Location (system prompt, then 40.41680 / -3.70380, 5 m), Up next swipe left shows Edit and Delete, Delete
+  removed the test task "tt" (app back to no tasks). Onboarding: swipe left goes to step 2; swipe right does NOT go back.
+
+## Findings
+
+- Android: onboarding swipe right (Back) no longer works; swipe left (Next) does. Cause in the SDK: the painted
+  presenter (`host/painted/src/presenter/swipe.rs`, `swipe_candidate`) takes the nearest ancestor of the touched node
+  that has any swipe handler, whatever its direction, so the inner `swipe-follow="left"` node swallows right drags and
+  the outer `swipe-follow="right"` node is never reached. iOS and the web tests (35/35) are fine. The old single node
+  with both handlers did both ways. The Back button, the dots and Skip still work on Android. Needs a user decision (see
+  Next step); not changed.
+- iOS Settings avatar is now a full circle (3e84781a cut it flat at the top and sides).
+- iOS New Task: the empty Due date and Due time controls render as blank pills until a value is set (not compared with
+  the old build); the date and time pickers work.
+- Android: tapping the title field showed the floating Gboard (a stylus-style toolbar) even after force-stopping Gboard;
+  "Show on-screen keyboard" in its menu gave a floating keyboard that works by taps. An `adb` swipe starting at x=50 px
+  hit the system back gesture and left the app (relaunched with `monkey`); no data was affected.
+- Warnings in the builds: no Metal toolchain (SVG filter and Canvas 2D fall back to Core Image / Core Graphics),
+  unchanged from before.
+
+## Known Exact issues on 256aacf6d
+
+1. Android `scrollLeft` dropped while hidden: not re-tested; `collection.rs` changed (virtualized lists, reversed axis,
+   #2433) but no commit names this issue. The workaround stays.
+2. iOS: tapping the visible stub of an open Up next row did not close it (still open after the tap). Same as before.
+3. iOS: image inside a native `button`: not re-tested; no fix commit found (3a8bef7e3 is about a button's title).
+4. iOS: image in a grouped row keeps its first picture: not re-tested; no fix commit found.
+5. Contract maths: `abs`, `sqrt`, `pow` still absent from `docs/reference.md`.
+6. `Date.now()`: now allowed in data modules (017c18b02); the app keeps passing the time as an argument.
 
 ## Progress
 
-Branch and this doc created. Next: T1.
+T1 to T6 done; T7 doc updated, README unchanged. Not checked: dark mode on Android, the photo picker, a physical
+device, `make verify-ios` / `verify-android`.
+
+## Next step
+
+User decision: how to get Back-by-swipe on Android (e.g. accept it, since the Back button exists, or restructure the
+onboarding so the two directions do not nest). Merge and push stay with the user.

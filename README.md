@@ -16,7 +16,7 @@ This repository is half of an Exact vs NSH comparison: the same app was built tw
 
 ## Tech stack
 
-- Exact SDK, git checkout of `main` (currently commit `3e84781a`); there is no release to pin
+- Exact SDK, git checkout of `main` (currently commit `256aacf6d`); there is no release to pin
 - Contract (`app.contract`) for the UI, TypeScript (`app.ts`) for data sources, Forma (`app.forma`) for design tokens
 - Bun 1.4.2, the version the SDK pins
 - SQLite through Exact's storage API; `@exact/geolocation` for the location card
@@ -91,14 +91,15 @@ odd/tasks/               development logs
 
 Verified so far: the iOS simulator (iOS 26.5, iPhone 17 Pro) and the Android emulator (API 35). No physical device has been tested.
 
-Known Exact issues on `3e84781a`, from [`odd/tasks/exact-sdk-main.md`](odd/tasks/exact-sdk-main.md):
+Known Exact issues on `256aacf6d`, from [`odd/tasks/exact-main-256aacf6d.md`](odd/tasks/exact-main-256aacf6d.md):
 
 1. Android: `scrollLeft` can be dropped while a route is hidden; the app keeps a workaround.
 2. iOS: pressing an open swipe row's content does not close it.
 3. iOS: an image inside a native `button` is empty; the app uses a pressable box.
 4. iOS: an image in a grouped row keeps its first picture; the app uses a keyed row.
 5. Contract has no `abs`, `sqrt` or `pow`; other maths goes to the data source.
-6. `Date.now()` is not available in data sources; time is passed as a source argument.
+6. `Date.now()` is now allowed in data sources; the app still passes the time as a source argument.
+7. Android: the onboarding's swipe right (Back) does nothing, because the painted host gives a drag to the nearest swipe node whatever its direction; swipe left (Next) and the Back button work.
 
 ## Status
 
