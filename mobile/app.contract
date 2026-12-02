@@ -983,25 +983,27 @@ component Onboarding
               text "Back"
         button press=skip buttonStyle="plain" testId="onb-skip"
           text "Skip"
-      column flex=1 min-height=0 align-items="center" justify-content="center" padding="0px 24px"
+      column flex=1 min-height=0 align-items="stretch" padding="0px 24px"
         testId="onb-content"
-        swipeleft=swipeNext
-        swiperight=back
+        swipe=back swipe-follow="right"
         touch-action="pan-y"
-        for s in [step] key=s
-          column align-items="center" gap=24 animation=(still ? "none" : "stepIn 300ms ease-out both")
-            if s == 0
-              CaptureArt()
-            else if s == 1
-              OrganizeArt()
-            else if s == 2
-              PlanArt()
-            else
-              ProgressArt()
-            column gap=8 align-items="center"
-              text stepTitle(s) role="heading" aria-level=1 font="-exact-title1" font-weight=700
-                text-align="center" color="text.primary" testId="onb-title"
-              text stepLine(s) font="-exact-body" text-align="center" color="text.secondary" testId="onb-body"
+        column flex=1 min-height=0 align-items="center" justify-content="center"
+          swipe=swipeNext swipe-follow="left"
+          touch-action="pan-y"
+          for s in [step] key=s
+            column align-items="center" gap=24 animation=(still ? "none" : "stepIn 300ms ease-out both")
+              if s == 0
+                CaptureArt()
+              else if s == 1
+                OrganizeArt()
+              else if s == 2
+                PlanArt()
+              else
+                ProgressArt()
+              column gap=8 align-items="center"
+                text stepTitle(s) role="heading" aria-level=1 font="-exact-title1" font-weight=700
+                  text-align="center" color="text.primary" testId="onb-title"
+                text stepLine(s) font="-exact-body" text-align="center" color="text.secondary" testId="onb-body"
       row role="tablist" aria-label="Onboarding steps" justify-content="center" align-items="center"
         for i in [0, 1, 2, 3] key=i
           column role="tab" aria-selected=(i == step) aria-label=`Step ${i + 1} of 4` press=go(i) background-color="transparent"
